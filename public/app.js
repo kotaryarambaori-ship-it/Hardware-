@@ -19,13 +19,25 @@ function render(){
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadProducts(){try{const r=await fetch("/api/products");if(!r.ok)throw Error();products=await r.json();}catch{products=fallback;}render();}
 search.addEventListener("input",render);
-document.getElementById("onlineSearchBtn").addEventListener("click",()=>{
- const query=search.value.trim();
- if(!query){search.focus();search.placeholder="पहले सामान का नाम लिखें...";return;}
- const url="https://www.google.com/search?tbm=shop&q="+encodeURIComponent(query);
- window.location.href=url;
-});
-search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("onlineSearchBtn").click();}});
+async function searchOnlineProducts(){
+ const query=search.value.trim(); const status=document.getElementById("onlineSearchStatus"); const button=document.getElementById("onlineSearchBtn");
+ if(!query){search.focus();status.textContent="पहले सामान का नाम लिखें, फिर खोजें।";return;}
+ button.disabled=true;button.textContent="ऑनलाइन खोज रहे हैं…";status.textContent="इंटरनेट से सामान और कीमतें लाई जा रही हैं…";grid.innerHTML="";
+ try{
+  const response=await fetch("/api/shopping-search?q="+encodeURIComponent(query)); const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"ऑनलाइन खोज पूरी नहीं हुई।");
+  const items=data.items||[];
+  if(!items.length){status.textContent="इस नाम से अभी ऑनलाइन सामान नहीं मिला। दूसरा नाम लिखकर देखें।";return;}
+  status.textContent="“"+query+"” के "+items.length+" ऑनलाइन परिणाम मिले। कीमत और उपलब्धता विक्रेता की साइट पर बदल सकती है।";
+  grid.innerHTML=items.map(item=>{
+   const image=/^https?:\/\//i.test(item.thumbnail||"")?item.thumbnail:""; const link=/^https?:\/\//i.test(item.link||"")?item.link:"";
+   return '<article class="product-card online-product-card"><img loading="lazy" src="'+escapeHtml(image)+'" alt="'+escapeHtml(item.title)+'" onerror="this.style.display=\'none\'"><div class="product-info"><small>'+escapeHtml(item.source||"ऑनलाइन विक्रेता")+'</small><h3>'+escapeHtml(item.title)+'</h3><p>'+(item.rating?("रेटिंग: "+escapeHtml(item.rating)):"")+(item.delivery?escapeHtml(item.delivery):"")+'</p><div class="product-bottom"><b>'+escapeHtml(item.price||"कीमत देखें")+'</b>'+(link?'<a class="online-buy-link" href="'+escapeHtml(link)+'" target="_blank" rel="noopener noreferrer">विक्रेता देखें ↗</a>':"")+'</div></div></article>';
+  }).join("");
+ }catch(error){status.textContent=error.message;grid.innerHTML="";}
+ finally{button.disabled=false;button.textContent="ऑनलाइन सामान खोजें ↗";}
+}
+document.getElementById("onlineSearchBtn").addEventListener("click",searchOnlineProducts);
+search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchOnlineProducts();}});
 filter.addEventListener("change",render);
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>{filter.value=a.dataset.category;render();}));
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
