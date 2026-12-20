@@ -21,3 +21,13 @@
 @keyframes materialFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media(max-width:900px){.materials-showcase{padding:65px 6%}.materials-track{grid-template-columns:repeat(2,minmax(0,1fr))}.material-tile{min-height:290px}}
 @media(max-width:520px){.materials-showcase{padding:55px 5%}.materials-track{gap:11px}.material-tile{min-height:230px;border-radius:10px}.material-tile>div{left:13px;right:12px;bottom:14px}.material-tile h3{font-size:21px}.material-tile p{font-size:11px}}
+
+/* Smooth continuously scrolling product lettering */
+.moving-letter{height:46px;display:flex;align-items:center;overflow:hidden;background:#14213d;color:#fff;border-top:1px solid #ffffff18;border-bottom:3px solid var(--yellow);white-space:nowrap}
+.moving-letter-track{display:flex;align-items:center;gap:30px;min-width:max-content;padding-left:24px;animation:letterScroll 28s linear infinite}
+.moving-letter-track span{font-family:'Hind',sans-serif;font-size:17px;font-weight:700;letter-spacing:.3px}
+.moving-letter-track b{font-size:15px;color:var(--yellow)}
+.moving-letter:hover .moving-letter-track{animation-play-state:paused}
+@keyframes letterScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.moving-letter-track{animation:none}}
+@media(max-width:600px){.moving-letter{height:42px}.moving-letter-track{gap:22px;animation-duration:22s}.moving-letter-track span{font-size:15px}}
