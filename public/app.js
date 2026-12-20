@@ -22,8 +22,8 @@ search.addEventListener("input",render);
 document.getElementById("onlineSearchBtn").addEventListener("click",()=>{
  const query=search.value.trim();
  if(!query){search.focus();search.placeholder="पहले सामान का नाम लिखें...";return;}
- const url="https://www.google.com/search?tbm=shop&q="+encodeURIComponent(query+" hardware building material");
- window.open(url,"_blank","noopener,noreferrer");
+ const url="https://www.google.com/search?tbm=shop&q="+encodeURIComponent(query);
+ window.location.href=url;
 });
 search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("onlineSearchBtn").click();}});
 filter.addEventListener("change",render);
