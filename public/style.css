@@ -31,3 +31,19 @@
 @keyframes letterScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.moving-letter-track{animation:none}}
 @media(max-width:600px){.moving-letter{height:42px}.moving-letter-track{gap:22px;animation-duration:22s}.moving-letter-track span{font-size:15px}}
+
+/* Prominent animated shop-name banner */
+.shop-name-marquee{height:54px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,#f26b38,#ff9d32,#f26b38);color:#fff;white-space:nowrap;border-bottom:1px solid #ffffff55}
+.shop-name-track{display:flex;align-items:center;gap:34px;min-width:max-content;padding-left:22px;animation:shopNameScroll 32s linear infinite}
+.shop-name-track span{font-size:clamp(16px,2vw,22px);font-weight:900;letter-spacing:2.5px;text-shadow:0 2px 8px #7a2b1833}
+.shop-name-track b{font-size:19px;color:#fff3b0}
+.shop-name-marquee:hover .shop-name-track{animation-play-state:paused}
+@keyframes shopNameScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){.shop-name-marquee{height:46px}.shop-name-track{gap:22px;animation-duration:25s}.shop-name-track span{font-size:15px;letter-spacing:1.5px}}
+@media(prefers-reduced-motion:reduce){.shop-name-track{animation:none}}
+/* Gentle entrance for the main store headline */
+.hero-content h1{animation:heroTitleIn .9s cubic-bezier(.2,.75,.25,1) both}
+.hero-content h1 em{display:inline-block;animation:titleGlow 3.5s ease-in-out infinite alternate}
+@keyframes heroTitleIn{from{opacity:0;transform:translateY(24px);letter-spacing:2px}to{opacity:1;transform:translateY(0);letter-spacing:0}}
+@keyframes titleGlow{from{text-shadow:0 0 0 #ffd43b00}to{text-shadow:0 0 22px #ffd43b66}}
+@media(prefers-reduced-motion:reduce){.hero-content h1,.hero-content h1 em{animation:none}}
