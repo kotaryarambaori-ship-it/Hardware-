@@ -52,6 +52,20 @@ app.get("/api/health", async (_req, res) => {
   } catch (e) { res.status(503).json({ ok: false, database: "error", message: "Database connection failed" }); }
 });
 
+app.get("/api/shopping-search", async (req, res) => {
+  const query = String(req.query.q || "").trim().slice(0, 100);
+  if (!query) return res.status(400).json({ error: "पहले सामान का नाम लिखें।" });
+  const apiKey = process.env.SERPAPI_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: "Shopping API key सेट नहीं है। Render Environment में SERPAPI_API_KEY जोड़ें।" });
+  try {
+    const params = new URLSearchParams({ engine: "google_shopping", q: query, api_key: apiKey, gl: "in", hl: "en", google_domain: "google.co.in" });
+    const response = await fetch("https://serpapi.com/search.json?" + params.toString(), { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(20000) });
+    const data = await response.json();
+    if (!response.ok || data.error) { console.error("Shopping API error:", data.error || response.status); return res.status(502).json({ error: "ऑनलाइन सामान अभी नहीं मिल सका। API key या provider की सीमा जाँचें।" }); }
+    const items = (data.shopping_results || []).slice(0, 24).map(item => ({ title: item.title || "Product", price: item.price || "", source: item.source || "", thumbnail: item.thumbnail || "", link: item.link || item.product_link || "", rating: item.rating || null, delivery: item.delivery || "" }));
+    res.set("Cache-Control", "public, max-age=300"); res.json({ query, items });
+  } catch (error) { console.error("Shopping search failed:", error.message); res.status(502).json({ error: "ऑनलाइन खोज में समस्या आई। थोड़ी देर बाद फिर कोशिश करें।" }); }
+});
 app.get("/api/products", async (req, res) => {
   try {
     if (!pool) return res.json(seedProducts.map((p, i) => ({ id: i + 1, name:p[0], category:p[1], description:p[2], image:p[3], price_label:p[4] })));
