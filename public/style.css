@@ -47,3 +47,8 @@
 @keyframes heroTitleIn{from{opacity:0;transform:translateY(24px);letter-spacing:2px}to{opacity:1;transform:translateY(0);letter-spacing:0}}
 @keyframes titleGlow{from{text-shadow:0 0 0 #ffd43b00}to{text-shadow:0 0 22px #ffd43b66}}
 @media(prefers-reduced-motion:reduce){.hero-content h1,.hero-content h1 em{animation:none}}
+
+/* Online product search action */
+.online-search-btn{height:48px;padding:0 19px;border:0;border-radius:6px;background:var(--orange);color:#fff;font:700 13px 'Hind',sans-serif;cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s}
+.online-search-btn:hover{background:#d94c37;transform:translateY(-2px)}
+@media(max-width:650px){.online-search-btn{width:100%;height:46px}.product-tools{gap:10px}}
