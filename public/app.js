@@ -18,7 +18,15 @@ function render(){
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadProducts(){try{const r=await fetch("/api/products");if(!r.ok)throw Error();products=await r.json();}catch{products=fallback;}render();}
-search.addEventListener("input",render);filter.addEventListener("change",render);
+search.addEventListener("input",render);
+document.getElementById("onlineSearchBtn").addEventListener("click",()=>{
+ const query=search.value.trim();
+ if(!query){search.focus();search.placeholder="पहले सामान का नाम लिखें...";return;}
+ const url="https://www.google.com/search?tbm=shop&q="+encodeURIComponent(query+" hardware building material");
+ window.open(url,"_blank","noopener,noreferrer");
+});
+search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("onlineSearchBtn").click();}});
+filter.addEventListener("change",render);
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>{filter.value=a.dataset.category;render();}));
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
 document.querySelectorAll("#nav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("nav").classList.remove("open")));
